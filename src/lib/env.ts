@@ -1,23 +1,30 @@
-function requireEnv(name: string): string {
-  const value = process.env[name];
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value;
-}
+import { z } from "zod";
 
-function parseDatabaseUrl(raw: string): string {
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
-      throw new Error("Unsupported protocol");
+const databaseUrlSchema = z
+  .string()
+  .min(1, "DATABASE_URL is required")
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "postgres:" || url.protocol === "postgresql:";
+    } catch {
+      return false;
     }
-  } catch {
-    throw new Error("DATABASE_URL must be a valid postgres:// or postgresql:// URL");
-  }
-  return raw;
+  }, "DATABASE_URL must be a valid postgres:// or postgresql:// URL");
+
+const envSchema = z.object({
+  DATABASE_URL: databaseUrlSchema,
+});
+
+const parsedEnv = envSchema.safeParse(process.env);
+
+if (!parsedEnv.success) {
+  const messages = parsedEnv.error.issues
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("; ");
+  throw new Error(`Invalid environment configuration: ${messages}`);
 }
 
 export const env = Object.freeze({
-  databaseUrl: parseDatabaseUrl(requireEnv("DATABASE_URL")),
+  databaseUrl: parsedEnv.data.DATABASE_URL,
 });

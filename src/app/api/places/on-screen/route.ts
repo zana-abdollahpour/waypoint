@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getOnScreenPlaces, type BoundingBox } from "@/lib/places/on-screen";
+import { getOnScreenPlaces } from "@/queries/places/on-screen";
+import type { BoundingBox } from "@/types/place";
 
 export const dynamic = "force-dynamic";
 

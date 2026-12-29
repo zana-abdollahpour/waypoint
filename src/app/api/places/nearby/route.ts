@@ -1,4 +1,4 @@
-import { findNearbyPlaces } from "@/lib/places/nearby";
+import { findNearbyPlaces } from "@/queries/places/nearby";
 
 interface ParsedNumber {
   value: number;

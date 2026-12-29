@@ -1,13 +1,6 @@
 import { query } from "@/lib/db";
 import { mapPlaceRow, PLACE_SELECT_COLUMNS, type PlaceRow } from "./place-row";
-import type { Place } from "./types";
-
-export interface BoundingBox {
-  west: number;
-  south: number;
-  east: number;
-  north: number;
-}
+import type { BoundingBox, Place } from "@/types/place";
 
 export async function getOnScreenPlaces(
   bounds: BoundingBox,

@@ -14,3 +14,10 @@ export interface Place {
 export interface NearbyPlace extends Place {
   distanceMeters: number;
 }
+
+export interface BoundingBox {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}

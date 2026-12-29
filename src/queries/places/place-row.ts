@@ -1,5 +1,5 @@
 import type { QueryResultRow } from "pg";
-import type { Place } from "./types";
+import type { Place } from "@/types/place";
 
 export interface PlaceRow extends QueryResultRow {
   id: string;

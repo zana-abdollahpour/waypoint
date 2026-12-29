@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { PLACE_SELECT_COLUMNS, mapPlaceRow, type PlaceRow } from "./place-row";
-import type { NearbyPlace } from "./types";
+import type { NearbyPlace } from "@/types/place";
 
 interface NearbyPlaceRow extends PlaceRow {
   distance_meters: string | number;

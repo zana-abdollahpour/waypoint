@@ -224,7 +224,7 @@ Rating & category — Category as uppercase label in sage (secondary) on seconda
 
 Waypoint's custom base map.
 
-- Custom MapLibre style at /styles/waypoint-style.json
+- Custom MapLibre style at public/styles/waypoint-style.json
 - Muted base; land matches {colors.neutral} so map and page read as one surface
 - No clutter; only the author's pins are shown
 - Terracotta reserved for pins and active states; the base map uses none of it

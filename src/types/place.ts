@@ -7,8 +7,8 @@ export interface Place {
   rating: number | null;
   category: string | null;
   sortOrder: number;
-  latitude: number;
-  longitude: number;
+  lat: number;
+  lng: number;
 }
 
 export interface NearbyPlace extends Place {

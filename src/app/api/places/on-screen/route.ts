@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { parseBoundsQuery } from "@/lib/validation";
-import { getOnScreenPlaces } from "@/queries/places/on-screen";
+import { findPlaces } from "@/queries/places";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
-  const places = await getOnScreenPlaces(parsed.value);
+  const places = await findPlaces({
+    kind: "in-bounds",
+    bounds: parsed.value,
+  });
   return NextResponse.json({ places });
 }

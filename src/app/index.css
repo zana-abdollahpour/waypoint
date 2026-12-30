@@ -1,0 +1,63 @@
+:root {
+  /* Colors */
+  --color-primary: #c4552d;
+  --color-secondary: #5a6b52;
+  --color-neutral: #f6f1e9;
+  --color-surface: #fffcf8;
+  --color-on-surface: #2a2521;
+  --color-muted: #6b635c;
+  --color-border: #e5ddd3;
+  --color-on-primary: #fffcf8;
+  --color-primary-soft: #f3e4dc;
+  --color-secondary-soft: #e8ede5;
+
+  /* Typography */
+  --font-heading: "Fraunces", serif;
+  --font-body: "Inter", sans-serif;
+  --typography-headline-display: 600 48px/1.1 var(--font-heading);
+  --typography-headline-display-tracking: -0.02em;
+  --typography-headline-lg: 600 32px/1.15 var(--font-heading);
+  --typography-headline-lg-tracking: -0.01em;
+  --typography-headline-md: 500 24px/1.2 var(--font-heading);
+  --typography-headline-sm: 500 18px/1.25 var(--font-heading);
+  --typography-body-lg: 400 18px/1.6 var(--font-body);
+  --typography-body-md: 400 16px/1.6 var(--font-body);
+  --typography-body-sm: 400 14px/1.5 var(--font-body);
+  --typography-label-md: 500 12px/1.2 var(--font-body);
+  --typography-label-md-tracking: 0.06em;
+  --typography-caption: 400 13px/1.4 var(--font-body);
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+  --spacing-xxl: 64px;
+  --spacing-gutter: 24px;
+  --spacing-margin: 32px;
+  --layout-max-width: 1200px;
+
+  /* Rounded */
+  --rounded-none: 0px;
+  --rounded-sm: 4px;
+  --rounded-md: 8px;
+  --rounded-lg: 12px;
+
+  /* Map pins */
+  --map-pin-color: var(--color-primary);
+  --map-pin-size: 28px;
+  --map-pin-active-color: var(--color-primary);
+  --map-pin-active-size: 36px;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background-color: var(--color-neutral);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}

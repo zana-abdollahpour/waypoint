@@ -3,15 +3,24 @@
 import { Map as MapLibreMap, Marker, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 import type { Place } from "@/types/place";
-import styles from "./GuideMap.module.css";
 
 const MAP_STYLE_URL = "/styles/waypoint-style.json";
 const DEFAULT_MAP_CENTER: [number, number] = [0, 0];
 const DEFAULT_MAP_ZOOM = 2;
 const SINGLE_PLACE_ZOOM = 13;
 const MAX_FIT_ZOOM = 14;
+const MAP_FIT_PADDING = 64;
 const PAN_DURATION_MS = 600;
+
+const PIN_CLASSES = [
+  "block cursor-pointer leading-none",
+  "focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+  "[&_svg]:block [&_svg]:aspect-[28/36] [&_svg]:h-auto [&_svg]:w-7",
+  "[&_svg_path]:fill-primary [&_svg_path]:stroke-card [&_svg_path]:stroke-2",
+  "data-[highlighted=true]:[&_svg]:w-9",
+].join(" ");
 
 export interface GuideMapProps {
   places: readonly Place[];
@@ -27,10 +36,12 @@ function createPinElement(
   onSelect: () => void,
 ): HTMLDivElement {
   const element = document.createElement("div");
-  element.className = styles.pin;
+  element.className = PIN_CLASSES;
   element.dataset.placeId = place.id;
+  element.dataset.highlighted = "false";
   element.setAttribute("role", "button");
   element.setAttribute("tabindex", "0");
+  element.setAttribute("aria-pressed", "false");
   element.setAttribute("aria-label", `View ${place.name}`);
   element.title = place.name;
 
@@ -60,14 +71,6 @@ function createPinElement(
   svg.append(path);
   element.append(svg);
   return element;
-}
-
-function readCssPixelToken(token: string): number {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(
-    token,
-  );
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function prefersReducedMotion(): boolean {
@@ -112,7 +115,7 @@ function centerMapOnPlaces(map: MapLibreMap, places: readonly Place[]): void {
       [maxLng, maxLat],
     ],
     {
-      padding: readCssPixelToken("--spacing-xxl"),
+      padding: MAP_FIT_PADDING,
       maxZoom: MAX_FIT_ZOOM,
       duration: 0,
     },
@@ -217,7 +220,6 @@ export function GuideMap({
   useEffect(() => {
     for (const [placeId, element] of pinElementsRef.current) {
       const isHighlighted = placeId === highlightedPlaceId;
-      element.classList.toggle(styles.pinActive, isHighlighted);
       element.dataset.highlighted = isHighlighted ? "true" : "false";
       element.setAttribute("aria-pressed", String(isHighlighted));
     }
@@ -256,7 +258,7 @@ export function GuideMap({
   return (
     <div
       ref={containerRef}
-      className={[styles.root, className].filter(Boolean).join(" ")}
+      className={cn("h-full min-h-80 w-full", className)}
       role="region"
       aria-label="Map of guide places"
     />

@@ -1,65 +1,97 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Colors */
-  --color-primary: #c4552d;
-  --color-secondary: #5a6b52;
-  --color-neutral: #f6f1e9;
-  --color-surface: #fffcf8;
-  --color-on-surface: #2a2521;
-  --color-muted: #6b635c;
-  --color-border: #e5ddd3;
-  --color-on-primary: #fffcf8;
-  --color-primary-soft: #f3e4dc;
-  --color-secondary-soft: #e8ede5;
-
-  /* Typography */
-  --font-heading: "Fraunces", serif;
-  --font-body: "Inter", sans-serif;
-  --typography-headline-display: 600 48px/1.1 var(--font-heading);
-  --typography-headline-display-tracking: -0.02em;
-  --typography-headline-lg: 600 32px/1.15 var(--font-heading);
-  --typography-headline-lg-tracking: -0.01em;
-  --typography-headline-md: 500 24px/1.2 var(--font-heading);
-  --typography-headline-sm: 500 18px/1.25 var(--font-heading);
-  --typography-body-lg: 400 18px/1.6 var(--font-body);
-  --typography-body-md: 400 16px/1.6 var(--font-body);
-  --typography-body-sm: 400 14px/1.5 var(--font-body);
-  --typography-label-md: 500 12px/1.2 var(--font-body);
-  --typography-label-md-tracking: 0.06em;
-  --typography-caption: 400 13px/1.4 var(--font-body);
-
-  /* Spacing */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 40px;
-  --spacing-xxl: 64px;
-  --spacing-gutter: 24px;
-  --spacing-margin: 32px;
-  --layout-max-width: 1200px;
-
-  /* Rounded */
-  --rounded-none: 0px;
-  --rounded-sm: 4px;
-  --rounded-md: 8px;
-  --rounded-lg: 12px;
-
-  /* Map pins */
-  --map-pin-color: var(--color-primary);
-  --map-pin-size: 28px;
-  --map-pin-active-color: var(--color-primary);
-  --map-pin-active-size: 36px;
+  --background: #f6f1e9;
+  --foreground: #2a2521;
+  --card: #fffcf8;
+  --card-foreground: #2a2521;
+  --popover: #fffcf8;
+  --popover-foreground: #2a2521;
+  --primary: #c4552d;
+  --primary-foreground: #fffcf8;
+  --secondary: #e8ede5;
+  --secondary-foreground: #5a6b52;
+  --muted: #f6f1e9;
+  --muted-foreground: #6b635c;
+  --accent: #f3e4dc;
+  --accent-foreground: #2a2521;
+  --destructive: #b3261e;
+  --border: #e5ddd3;
+  --input: #e5ddd3;
+  --ring: #2a2521;
+  --radius: 8px;
 }
 
-html,
-body {
-  margin: 0;
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fraunces", ui-serif, Georgia, serif;
+
+  --text-headline-display: 48px;
+  --text-headline-display--line-height: 1.1;
+  --text-headline-display--font-weight: 600;
+  --text-headline-display--letter-spacing: -0.02em;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 1.15;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 1.2;
+  --text-headline-md--font-weight: 500;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 1.25;
+  --text-headline-sm--font-weight: 500;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.6;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.6;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.5;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 1.2;
+  --text-label-md--font-weight: 500;
+  --text-label-md--letter-spacing: 0.06em;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.4;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }
 
-body {
-  background-color: var(--color-neutral);
-  color: var(--color-on-surface);
-  font-family: var(--font-body);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
 }

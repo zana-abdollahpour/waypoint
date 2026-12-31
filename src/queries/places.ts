@@ -2,9 +2,10 @@ import type { QueryResultRow } from "pg";
 import { query } from "@/lib/db";
 import type {
   BoundingBox,
-  GuidePlace,
-  GuideSummary,
+  GuidePlaceRecord,
+  GuideRecord,
   NearbyPlace,
+  PhotoRecord,
   Place,
 } from "@/types/place";
 
@@ -25,8 +26,11 @@ interface NearbyPlaceRow extends PlaceRow {
   distance_meters: number;
 }
 
-interface GuidePlaceRow extends PlaceRow {
-  photo_path: string | null;
+interface GuidePhotoRow extends QueryResultRow {
+  id: string;
+  place_id: string;
+  caption: string | null;
+  sort_order: number;
 }
 
 interface GuideRow extends QueryResultRow {
@@ -34,7 +38,7 @@ interface GuideRow extends QueryResultRow {
   title: string;
   description: string | null;
   slug: string;
-  cover_photo_url: string | null;
+  cover_photo_id: string | null;
   is_public: boolean;
 }
 
@@ -72,24 +76,40 @@ const GUIDE_PLACES_BY_SLUG_SQL = `
     p.category,
     p.sort_order,
     ST_Y(p.location::geometry) as lat,
-    ST_X(p.location::geometry) as lng,
-    (
-      select ph.storage_path
-      from public.photos ph
-      where ph.place_id = p.id
-      order by ph.sort_order asc, ph.id asc
-      limit 1
-    ) as photo_path
+    ST_X(p.location::geometry) as lng
   from public.places p
   join public.guides g on g.id = p.guide_id
   where g.slug = $1
   order by p.sort_order asc, p.id asc
 `;
 
+const GUIDE_PHOTOS_BY_SLUG_SQL = `
+  select ph.id, ph.place_id, ph.caption, ph.sort_order
+  from public.photos ph
+  join public.places p on p.id = ph.place_id
+  join public.guides g on g.id = p.guide_id
+  where g.slug = $1
+  order by ph.sort_order asc, ph.id asc
+`;
+
 const GUIDE_BY_SLUG_SQL = `
-  select id, title, description, slug, cover_photo_url, is_public
-  from public.guides
-  where slug = $1
+  select
+    g.id,
+    g.title,
+    g.description,
+    g.slug,
+    g.is_public,
+    (
+      select ph.id
+      from public.photos ph
+      join public.places p on p.id = ph.place_id
+      where p.guide_id = g.id
+        and ph.storage_path = g.cover_photo_url
+      order by p.sort_order asc, ph.sort_order asc, ph.id asc
+      limit 1
+    ) as cover_photo_id
+  from public.guides g
+  where g.slug = $1
 `;
 
 function mapPlaceRow(row: PlaceRow): Place {
@@ -151,7 +171,7 @@ export async function findPlaces(
 
 export async function findGuideBySlug(
   guideSlug: string,
-): Promise<GuideSummary | null> {
+): Promise<GuideRecord | null> {
   const rows = await query<GuideRow>(GUIDE_BY_SLUG_SQL, [guideSlug]);
   const row = rows[0];
   if (!row) {
@@ -162,15 +182,32 @@ export async function findGuideBySlug(
     title: row.title,
     description: row.description,
     slug: row.slug,
-    coverPhotoUrl: row.cover_photo_url,
+    coverPhotoId: row.cover_photo_id,
     isPublic: row.is_public,
   };
 }
 
-export async function findGuidePlaces(guideSlug: string): Promise<GuidePlace[]> {
-  const rows = await query<GuidePlaceRow>(GUIDE_PLACES_BY_SLUG_SQL, [guideSlug]);
-  return rows.map((row) => ({
+export async function findGuidePlaces(
+  guideSlug: string,
+): Promise<GuidePlaceRecord[]> {
+  const [placeRows, photoRows] = await Promise.all([
+    query<PlaceRow>(GUIDE_PLACES_BY_SLUG_SQL, [guideSlug]),
+    query<GuidePhotoRow>(GUIDE_PHOTOS_BY_SLUG_SQL, [guideSlug]),
+  ]);
+
+  const photosByPlace = new Map<string, PhotoRecord[]>();
+  for (const row of photoRows) {
+    const photos = photosByPlace.get(row.place_id) ?? [];
+    photos.push({
+      id: row.id,
+      caption: row.caption,
+      sortOrder: row.sort_order,
+    });
+    photosByPlace.set(row.place_id, photos);
+  }
+
+  return placeRows.map((row) => ({
     ...mapPlaceRow(row),
-    photoPath: row.photo_path,
+    photos: photosByPlace.get(row.id) ?? [],
   }));
 }

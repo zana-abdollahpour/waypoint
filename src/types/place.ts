@@ -22,8 +22,37 @@ export interface BoundingBox {
   north: number;
 }
 
+export interface PhotoRecord {
+  id: string;
+  caption: string | null;
+  sortOrder: number;
+}
+
+export interface SignedPhoto extends PhotoRecord {
+  url: string;
+  expiresAt: number;
+}
+
+export interface GuidePlaceRecord extends Place {
+  photos: PhotoRecord[];
+}
+
 export interface GuidePlace extends Place {
-  photoPath: string | null;
+  photos: SignedPhoto[];
+}
+
+export interface GuideRecord {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  coverPhotoId: string | null;
+  isPublic: boolean;
+}
+
+export interface SignedPhotoLink {
+  url: string;
+  expiresAt: number;
 }
 
 export interface GuideSummary {
@@ -31,6 +60,6 @@ export interface GuideSummary {
   title: string;
   description: string | null;
   slug: string;
-  coverPhotoUrl: string | null;
+  coverPhoto: (SignedPhotoLink & { id: string }) | null;
   isPublic: boolean;
 }

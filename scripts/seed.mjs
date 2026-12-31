@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -7,8 +7,14 @@ import pg from "pg";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PHOTOS_SOURCE_DIR = path.join(ROOT, "seed", "photos");
-const PHOTOS_PUBLIC_DIR = path.join(ROOT, "public", "photos");
 const PHOTO_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
+const MIME_TYPES = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+};
 
 const AUTHOR = {
   handle: "copenhagen-local",
@@ -200,14 +206,10 @@ async function readPhotoFiles() {
   return files;
 }
 
-async function copyPhotos(files) {
-  await mkdir(PHOTOS_PUBLIC_DIR, { recursive: true });
-
+async function loadPhotoData(files) {
   for (const file of files) {
-    await copyFile(
-      path.join(PHOTOS_SOURCE_DIR, file.filename),
-      path.join(PHOTOS_PUBLIC_DIR, file.filename),
-    );
+    file.data = await readFile(path.join(PHOTOS_SOURCE_DIR, file.filename));
+    file.mimeType = MIME_TYPES[file.extension];
     file.storagePath = `photos/${file.filename}`;
   }
 }
@@ -216,7 +218,7 @@ async function main() {
   const databaseUrl = await loadDatabaseUrl();
   const photoFiles = await readPhotoFiles();
 
-  await copyPhotos(photoFiles);
+  await loadPhotoData(photoFiles);
 
   const pool = new pg.Pool({ connectionString: databaseUrl });
   const client = await pool.connect();
@@ -225,6 +227,7 @@ async function main() {
     await client.query("begin");
 
     // Clear all existing seed/test rows. Children first, users last.
+    await client.query("delete from storage.objects");
     await client.query("delete from public.photos");
     await client.query("delete from public.places");
     await client.query("delete from public.guides");
@@ -292,6 +295,20 @@ async function main() {
             photoIndex,
           ],
         );
+        await client.query(
+          `insert into storage.objects (path, mime_type, data, byte_size)
+           values ($1, $2, $3, $4)
+           on conflict (path) do update
+             set mime_type = excluded.mime_type,
+                 data = excluded.data,
+                 byte_size = excluded.byte_size`,
+          [
+            photo.storagePath,
+            photo.mimeType,
+            photo.data,
+            photo.data.byteLength,
+          ],
+        );
         photoCount += 1;
       }
     }
@@ -309,9 +326,9 @@ async function main() {
     console.log(
       `Seeded author "${AUTHOR.handle}", guide "${guideResult.rows[0].slug}" ` +
         `(${GUIDE.isPublic ? "public" : "private"}), ${PLACES.length} places, ` +
-        `and ${photoCount} photos from ${path.relative(ROOT, PHOTOS_SOURCE_DIR)}.`,
+        `and ${photoCount} photos from ${path.relative(ROOT, PHOTOS_SOURCE_DIR)} ` +
+        "into Postgres storage.",
     );
-    console.log(`Copied ${photoFiles.length} photos to ${path.relative(ROOT, PHOTOS_PUBLIC_DIR)}.`);
   } catch (error) {
     await client.query("rollback").catch(() => {});
     throw error;

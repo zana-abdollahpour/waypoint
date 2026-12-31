@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ChevronDown, List, X } from "lucide-react";
 import { GuideMap } from "@/components/GuideMap";
+import { SignedImage } from "@/components/SignedImage";
 import type { GuidePlace, GuideSummary } from "@/types/place";
 import styles from "./GuideViewer.module.css";
 
@@ -23,14 +24,6 @@ const MIN_PANEL_WIDTH = 360;
 const MAX_PANEL_WIDTH = 600;
 const DEFAULT_PANEL_WIDTH = 460;
 const KEYBOARD_RESIZE_STEP = 16;
-
-function toPhotoUrl(storagePath: string): string {
-  const encodedPath = storagePath
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-  return `/${encodedPath}`;
-}
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -212,13 +205,6 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
           </button>
         </div>
 
-        <header className={styles.guideHeader}>
-          <h1 className={styles.guideTitle}>{guide.title}</h1>
-          {guide.description ? (
-            <p className={styles.guideDescription}>{guide.description}</p>
-          ) : null}
-        </header>
-
         {places.length === 0 ? (
           <p className={styles.emptyState}>No places in this guide yet.</p>
         ) : (
@@ -227,6 +213,7 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
               const isSelected = place.id === selectedPlaceId;
               const isExpanded = expandedPlaceIds.has(place.id);
               const detailsId = `place-details-${place.id}`;
+              const [leadPhoto, ...morePhotos] = place.photos;
               return (
                 <li key={place.id}>
                   <article
@@ -255,13 +242,22 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
                       onBlur={() => setHoveredPlaceId(null)}
                       onClick={() => toggleCard(place.id)}
                     >
-                      {place.photoPath ? (
-                        <img
-                          className={styles.thumbnail}
-                          src={toPhotoUrl(place.photoPath)}
-                          alt=""
-                          loading="lazy"
-                        />
+                      {leadPhoto ? (
+                        <span className={styles.leadPhoto}>
+                          <SignedImage
+                            className={styles.photo}
+                            photoId={leadPhoto.id}
+                            src={leadPhoto.url}
+                            expiresAt={leadPhoto.expiresAt}
+                            alt={leadPhoto.caption ?? place.name}
+                            loading="lazy"
+                          />
+                          {leadPhoto.caption ? (
+                            <span className={styles.photoCaption}>
+                              {leadPhoto.caption}
+                            </span>
+                          ) : null}
+                        </span>
                       ) : null}
                       <span className={styles.cardBody}>
                         <span className={styles.cardHeading}>
@@ -311,6 +307,27 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
                       aria-hidden={!isExpanded}
                     >
                       <div className={styles.detailsInner}>
+                        {morePhotos.length > 0 ? (
+                          <div className={styles.gallery}>
+                            {morePhotos.map((photo) => (
+                              <figure key={photo.id} className={styles.figure}>
+                                <SignedImage
+                                  className={styles.photo}
+                                  photoId={photo.id}
+                                  src={photo.url}
+                                  expiresAt={photo.expiresAt}
+                                  alt={photo.caption ?? place.name}
+                                  loading="lazy"
+                                />
+                                {photo.caption ? (
+                                  <figcaption className={styles.photoCaption}>
+                                    {photo.caption}
+                                  </figcaption>
+                                ) : null}
+                              </figure>
+                            ))}
+                          </div>
+                        ) : null}
                         {place.notes ? (
                           <p className={styles.notes}>{place.notes}</p>
                         ) : null}

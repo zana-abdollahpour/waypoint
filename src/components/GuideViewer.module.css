@@ -362,6 +362,31 @@
   font: var(--typography-body-lg);
 }
 
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-sm);
+}
+
+.directionsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-primary);
+  font: var(--typography-body-sm);
+  text-decoration: none;
+}
+
+.directionsLink:hover {
+  text-decoration: underline;
+}
+
+.directionsLink:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+  border-radius: var(--rounded-sm);
+}
+
 .mapPane {
   position: absolute;
   inset: 0;

@@ -9,7 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ChevronDown, List, X } from "lucide-react";
+import { ChevronDown, List, Navigation, X } from "lucide-react";
 import { GuideMap } from "@/components/GuideMap";
 import { SignedImage } from "@/components/SignedImage";
 import type { GuidePlace, GuideSummary } from "@/types/place";
@@ -333,6 +333,23 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
                         ) : null}
                       </div>
                     </div>
+
+                    {Number.isFinite(place.lat) && Number.isFinite(place.lng) ? (
+                      <div className={styles.cardFooter}>
+                        <a
+                          className={styles.directionsLink}
+                          href={`geo:${place.lat},${place.lng}`}
+                          aria-label={`Directions to ${place.name}`}
+                        >
+                          <Navigation
+                            size={14}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>Directions</span>
+                        </a>
+                      </div>
+                    ) : null}
                   </article>
                 </li>
               );

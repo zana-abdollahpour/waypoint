@@ -185,9 +185,10 @@
 }
 
 .card {
+  --card-padding: var(--spacing-lg);
   display: block;
   width: 100%;
-  padding: var(--spacing-lg);
+  padding: var(--card-padding);
   box-sizing: border-box;
   background-color: var(--color-surface);
   color: var(--color-on-surface);
@@ -261,9 +262,16 @@
   min-width: 0;
 }
 
+.placeIndex {
+  color: var(--color-secondary);
+  font: var(--typography-label-md);
+  letter-spacing: var(--typography-label-md-tracking);
+  text-transform: uppercase;
+}
+
 .cardHeading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing-md);
 }
@@ -278,12 +286,21 @@
   flex: 0 0 auto;
   align-items: center;
   gap: var(--spacing-sm);
+  padding-top: 4px;
 }
 
 .rating {
+  display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
   color: var(--color-on-surface);
   font: var(--typography-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.rating svg {
+  color: var(--color-muted);
 }
 
 .chevron {
@@ -365,26 +382,34 @@
 .cardFooter {
   display: flex;
   justify-content: flex-end;
-  margin-top: var(--spacing-sm);
+  margin: var(--spacing-md) calc(var(--card-padding) * -1)
+    calc(var(--card-padding) * -1);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--color-border);
 }
 
 .directionsLink {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-primary);
-  font: var(--typography-body-sm);
+  gap: 6px;
+  padding: 12px;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-sm);
+  font: var(--typography-label-md);
+  letter-spacing: var(--typography-label-md-tracking);
+  text-transform: uppercase;
   text-decoration: none;
 }
 
 .directionsLink:hover {
-  text-decoration: underline;
+  border-color: var(--color-muted);
 }
 
 .directionsLink:focus-visible {
   outline: 2px solid var(--color-on-surface);
   outline-offset: 2px;
-  border-radius: var(--rounded-sm);
 }
 
 .mapPane {
@@ -433,7 +458,8 @@
   }
 
   .card {
-    padding: var(--spacing-md);
+    --card-padding: var(--spacing-md);
+    padding: var(--card-padding);
   }
 
   .cardHeader {

@@ -9,7 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ChevronDown, List, Navigation, X } from "lucide-react";
+import { ChevronDown, List, Navigation, Star, X } from "lucide-react";
 import { GuideMap } from "@/components/GuideMap";
 import { SignedImage } from "@/components/SignedImage";
 import type { GuidePlace, GuideSummary } from "@/types/place";
@@ -209,7 +209,7 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
           <p className={styles.emptyState}>No places in this guide yet.</p>
         ) : (
           <ol className={styles.cards}>
-            {places.map((place) => {
+            {places.map((place, index) => {
               const isSelected = place.id === selectedPlaceId;
               const isExpanded = expandedPlaceIds.has(place.id);
               const detailsId = `place-details-${place.id}`;
@@ -260,12 +260,20 @@ export function GuideViewer({ guide, places }: GuideViewerProps) {
                         </span>
                       ) : null}
                       <span className={styles.cardBody}>
+                        <span className={styles.placeIndex}>
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
                         <span className={styles.cardHeading}>
                           <span className={styles.placeName}>{place.name}</span>
                           <span className={styles.headingMeta}>
                             {place.rating !== null ? (
                               <span className={styles.rating}>
-                                {place.rating.toFixed(1)}
+                                <Star
+                                  size={13}
+                                  strokeWidth={1.75}
+                                  aria-hidden="true"
+                                />
+                                <span>{place.rating.toFixed(1)}</span>
                               </span>
                             ) : null}
                             <ChevronDown

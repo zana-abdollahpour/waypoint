@@ -42,6 +42,24 @@ const IN_BOUNDS_PLACES_SQL = `
   from public.places_in_bounds($1, $2, $3, $4)
 `;
 
+const GUIDE_PLACES_BY_SLUG_SQL = `
+  select
+    p.id,
+    p.guide_id,
+    p.name,
+    p.address,
+    p.notes,
+    p.rating::double precision as rating,
+    p.category,
+    p.sort_order,
+    ST_Y(p.location::geometry) as lat,
+    ST_X(p.location::geometry) as lng
+  from public.places p
+  join public.guides g on g.id = p.guide_id
+  where g.slug = $1
+  order by p.sort_order asc, p.id asc
+`;
+
 function mapPlaceRow(row: PlaceRow): Place {
   return {
     id: row.id,
@@ -96,5 +114,10 @@ export async function findPlaces(
     east,
     north,
   ]);
+  return rows.map(mapPlaceRow);
+}
+
+export async function findGuidePlaces(guideSlug: string): Promise<Place[]> {
+  const rows = await query<PlaceRow>(GUIDE_PLACES_BY_SLUG_SQL, [guideSlug]);
   return rows.map(mapPlaceRow);
 }

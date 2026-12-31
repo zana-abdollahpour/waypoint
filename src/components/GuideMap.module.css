@@ -22,3 +22,17 @@
   stroke: var(--color-surface);
   stroke-width: 2;
 }
+
+.pinActive svg {
+  width: var(--map-pin-active-size);
+}
+
+.pinActive path {
+  fill: var(--map-pin-active-color);
+}
+
+.pin:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+  border-radius: var(--rounded-sm);
+}

@@ -1,6 +1,12 @@
 import type { QueryResultRow } from "pg";
 import { query } from "@/lib/db";
-import type { BoundingBox, NearbyPlace, Place } from "@/types/place";
+import type {
+  BoundingBox,
+  GuidePlace,
+  GuideSummary,
+  NearbyPlace,
+  Place,
+} from "@/types/place";
 
 interface PlaceRow extends QueryResultRow {
   id: string;
@@ -17,6 +23,19 @@ interface PlaceRow extends QueryResultRow {
 
 interface NearbyPlaceRow extends PlaceRow {
   distance_meters: number;
+}
+
+interface GuidePlaceRow extends PlaceRow {
+  photo_path: string | null;
+}
+
+interface GuideRow extends QueryResultRow {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  cover_photo_url: string | null;
+  is_public: boolean;
 }
 
 const PLACE_COLUMNS = `
@@ -53,11 +72,24 @@ const GUIDE_PLACES_BY_SLUG_SQL = `
     p.category,
     p.sort_order,
     ST_Y(p.location::geometry) as lat,
-    ST_X(p.location::geometry) as lng
+    ST_X(p.location::geometry) as lng,
+    (
+      select ph.storage_path
+      from public.photos ph
+      where ph.place_id = p.id
+      order by ph.sort_order asc, ph.id asc
+      limit 1
+    ) as photo_path
   from public.places p
   join public.guides g on g.id = p.guide_id
   where g.slug = $1
   order by p.sort_order asc, p.id asc
+`;
+
+const GUIDE_BY_SLUG_SQL = `
+  select id, title, description, slug, cover_photo_url, is_public
+  from public.guides
+  where slug = $1
 `;
 
 function mapPlaceRow(row: PlaceRow): Place {
@@ -117,7 +149,28 @@ export async function findPlaces(
   return rows.map(mapPlaceRow);
 }
 
-export async function findGuidePlaces(guideSlug: string): Promise<Place[]> {
-  const rows = await query<PlaceRow>(GUIDE_PLACES_BY_SLUG_SQL, [guideSlug]);
-  return rows.map(mapPlaceRow);
+export async function findGuideBySlug(
+  guideSlug: string,
+): Promise<GuideSummary | null> {
+  const rows = await query<GuideRow>(GUIDE_BY_SLUG_SQL, [guideSlug]);
+  const row = rows[0];
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    slug: row.slug,
+    coverPhotoUrl: row.cover_photo_url,
+    isPublic: row.is_public,
+  };
+}
+
+export async function findGuidePlaces(guideSlug: string): Promise<GuidePlace[]> {
+  const rows = await query<GuidePlaceRow>(GUIDE_PLACES_BY_SLUG_SQL, [guideSlug]);
+  return rows.map((row) => ({
+    ...mapPlaceRow(row),
+    photoPath: row.photo_path,
+  }));
 }

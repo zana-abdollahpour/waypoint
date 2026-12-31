@@ -21,3 +21,16 @@ export interface BoundingBox {
   east: number;
   north: number;
 }
+
+export interface GuidePlace extends Place {
+  photoPath: string | null;
+}
+
+export interface GuideSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  coverPhotoUrl: string | null;
+  isPublic: boolean;
+}

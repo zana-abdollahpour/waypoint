@@ -1,16 +1,20 @@
-import { GuideMap } from "@/components/GuideMap";
-import { findGuidePlaces } from "@/queries/places";
+import { notFound } from "next/navigation";
+import { GuideViewer } from "@/components/GuideViewer";
+import { findGuideBySlug, findGuidePlaces } from "@/queries/places";
 
 export const dynamic = "force-dynamic";
 
 const SEEDED_GUIDE_SLUG = "copenhagen-a-weekend-by-the-water";
 
 export default async function HomePage() {
-  const places = await findGuidePlaces(SEEDED_GUIDE_SLUG);
+  const [guide, places] = await Promise.all([
+    findGuideBySlug(SEEDED_GUIDE_SLUG),
+    findGuidePlaces(SEEDED_GUIDE_SLUG),
+  ]);
 
-  return (
-    <main style={{ width: "100%", height: "100dvh" }}>
-      <GuideMap places={places} />
-    </main>
-  );
+  if (!guide) {
+    notFound();
+  }
+
+  return <GuideViewer guide={guide} places={places} />;
 }

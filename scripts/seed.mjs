@@ -22,20 +22,13 @@ const DEV_PASSWORD = "1234567890";
 
 const AUTHOR = {
   handle: "copenhagen-local",
-  displayName: "Maja Holm",
-  email: "copenhagen-local@example.com",
+  displayName: "Zana AP",
+  email: "zana.ap@coding.dev",
   password: DEV_PASSWORD,
 };
 
 // Extra accounts created alongside the demo author.
-const EXTRA_USERS = [
-  {
-    handle: "zana-ap",
-    displayName: "Zana AP",
-    email: "zana.ap@coding.dev",
-    password: DEV_PASSWORD,
-  },
-];
+const EXTRA_USERS = [];
 
 const GUIDE = {
   title: "Copenhagen: A Weekend by the Water",
@@ -162,7 +155,9 @@ async function loadDatabaseUrl() {
     if (error.code !== "ENOENT") throw error;
   }
 
-  throw new Error("DATABASE_URL is required (set it in .env or the environment).");
+  throw new Error(
+    "DATABASE_URL is required (set it in .env or the environment).",
+  );
 }
 
 async function readPhotoFiles() {
@@ -314,8 +309,14 @@ async function main() {
       const placeId = placeResult.rows[0].id;
       placeIdsBySlug.set(place.slug, placeId);
 
-      const placePhotos = photoFiles.filter((file) => file.placeSlug === place.slug);
-      for (let photoIndex = 0; photoIndex < placePhotos.length; photoIndex += 1) {
+      const placePhotos = photoFiles.filter(
+        (file) => file.placeSlug === place.slug,
+      );
+      for (
+        let photoIndex = 0;
+        photoIndex < placePhotos.length;
+        photoIndex += 1
+      ) {
         const photo = placePhotos[photoIndex];
         await client.query(
           `insert into public.photos (place_id, storage_path, caption, sort_order)

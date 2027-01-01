@@ -85,9 +85,16 @@ export async function seedLocationFixture(): Promise<SeededLocationFixture> {
       testUserId,
     ]);
     await client.query(
-      `insert into public.users (id, handle, display_name)
-       values ($1, $2, $3)`,
-      [testUserId, `location-test-${testUserId}`, "Location Test Agent"],
+      `insert into public.users (id, handle, display_name, email, password_hash)
+       values ($1, $2, $3, $4, $5)`,
+      [
+        testUserId,
+        `location-test-${testUserId}`,
+        "Location Test Agent",
+        `location-test-${testUserId}@example.com`,
+        // bcrypt hash of the fixture password "test-password"
+        "$2b$10$JaXCCh4PSkhbRkA8JPF0Gu89A6iJPwelJk4fqAkgEyRfYzN8dBb9i",
+      ],
     );
     const guideResult = await client.query<{ id: string }>(
       `insert into public.guides (user_id, title, is_public)

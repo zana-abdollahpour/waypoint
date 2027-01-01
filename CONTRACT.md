@@ -8,7 +8,7 @@ Guides belong to a user, places to a guide, photos to a place.
 
 ```
 users
-    id, handle, display_name
+    id, handle, display_name, email, password_hash
 
 guides
     id, user_id, title, description, cover_photo_url, is_public, slug
@@ -27,3 +27,4 @@ photos
 - Add a spatial (GiST) index on places.location
 - Row Level Security on every table: a user reads/writes only their own guides; public guides are readable by anyone when is_public is true
 - Slugs are unique, URL-safe, generated when a guide is created
+- `users.email` is unique and NOT NULL; `users.password_hash` is NOT NULL and holds a bcrypt hash (bcryptjs, cost 10) — never a plaintext password

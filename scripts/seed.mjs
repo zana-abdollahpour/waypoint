@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import bcrypt from "bcryptjs";
 import pg from "pg";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,10 +17,25 @@ const MIME_TYPES = {
   ".avif": "image/avif",
 };
 
+// Every seeded account shares one simple dev password.
+const DEV_PASSWORD = "1234567890";
+
 const AUTHOR = {
   handle: "copenhagen-local",
   displayName: "Maja Holm",
+  email: "copenhagen-local@example.com",
+  password: DEV_PASSWORD,
 };
+
+// Extra accounts created alongside the demo author.
+const EXTRA_USERS = [
+  {
+    handle: "zana-ap",
+    displayName: "Zana AP",
+    email: "zana.ap@coding.dev",
+    password: DEV_PASSWORD,
+  },
+];
 
 const GUIDE = {
   title: "Copenhagen: A Weekend by the Water",
@@ -234,12 +250,30 @@ async function main() {
     await client.query("delete from public.users");
 
     const userResult = await client.query(
-      `insert into public.users (handle, display_name)
-       values ($1, $2)
+      `insert into public.users (handle, display_name, email, password_hash)
+       values ($1, $2, $3, $4)
        returning id`,
-      [AUTHOR.handle, AUTHOR.displayName],
+      [
+        AUTHOR.handle,
+        AUTHOR.displayName,
+        AUTHOR.email,
+        bcrypt.hashSync(AUTHOR.password, 10),
+      ],
     );
     const userId = userResult.rows[0].id;
+
+    for (const user of EXTRA_USERS) {
+      await client.query(
+        `insert into public.users (handle, display_name, email, password_hash)
+         values ($1, $2, $3, $4)`,
+        [
+          user.handle,
+          user.displayName,
+          user.email,
+          bcrypt.hashSync(user.password, 10),
+        ],
+      );
+    }
 
     await client.query("select set_config('app.user_id', $1, true)", [userId]);
 
@@ -328,6 +362,12 @@ async function main() {
         `(${GUIDE.isPublic ? "public" : "private"}), ${PLACES.length} places, ` +
         `and ${photoCount} photos from ${path.relative(ROOT, PHOTOS_SOURCE_DIR)} ` +
         "into Postgres storage.",
+    );
+    console.log(
+      `Seeded ${EXTRA_USERS.length + 1} user(s) with the dev password ` +
+        `"${DEV_PASSWORD}": ${[AUTHOR, ...EXTRA_USERS]
+          .map((user) => user.email)
+          .join(", ")}.`,
     );
   } catch (error) {
     await client.query("rollback").catch(() => {});

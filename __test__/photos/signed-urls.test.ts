@@ -42,9 +42,16 @@ describe("signed photo urls", () => {
       await client.query("begin");
       await client.query("select set_config('app.user_id', $1, true)", [userId]);
       await client.query(
-        `insert into public.users (id, handle, display_name)
-         values ($1, $2, $3)`,
-        [userId, `photo-test-${userId}`, "Photo Test"],
+        `insert into public.users (id, handle, display_name, email, password_hash)
+         values ($1, $2, $3, $4, $5)`,
+        [
+          userId,
+          `photo-test-${userId}`,
+          "Photo Test",
+          `photo-test-${userId}@example.com`,
+          // bcrypt hash of the fixture password "test-password"
+          "$2b$10$JaXCCh4PSkhbRkA8JPF0Gu89A6iJPwelJk4fqAkgEyRfYzN8dBb9i",
+        ],
       );
       const guideResult = await client.query<{ id: string }>(
         `insert into public.guides (user_id, title, is_public)
